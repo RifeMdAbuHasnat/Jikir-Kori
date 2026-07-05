@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>জিকির করি - Jikir Kori</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============ Design Tokens & Base ============ */
+    :root {
+      --t-emerald-950: #061c13;
+      --t-emerald-900: #0b2e23;
+      --t-emerald-700: #145c43;
+      --t-emerald-500: #1f7a5c;
+      --t-emerald-400: #2c9973;
+      --t-gold-300: #e7cc77;
+      --t-gold-500: #c9a227;
+      --t-gold-600: #a9820f;
+      --t-ivory-50: #fffdf8;
+      --t-ivory-100: #f5f1e4;
+      --t-ivory-200: #eae3cc;
+      --t-ink-900: #152019;
+      --t-ink-600: #454f49;
+      --t-ink-400: #7c887f;
+      --t-danger: #b4483a;
+      
+      --t-bg: var(--t-ivory-100);
+      --t-surface: var(--t-ivory-50);
+      --t-text: var(--t-ink-900);
+      --t-text-muted: var(--t-ink-600);
+      --t-border: var(--t-ivory-200);
+      --t-track: #e6e0c9;
+      --t-shadow: 0 16px 36px -14px rgba(11,46,35,0.15);
+      --t-pattern-color: 11,46,35;
+    }
+
+    [data-theme="dark"] {
+      --t-bg: var(--t-emerald-950);
+      --t-surface: #0f2a21;
+      --t-text: var(--t-ivory-50);
+      --t-text-muted: #9fb2a9;
+      --t-border: #1b3b30;
+      --t-track: #17352a;
+      --t-shadow: 0 16px 36px -12px rgba(0,0,0,0.6);
+      --t-pattern-color: 231,204,119;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', 'Poppins', sans-serif; }
+    
+    body {
+      background-color: var(--t-bg);
+      color: var(--t-text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { cursor: pointer; border: none; background: none; color: inherit; outline: none; }
+    input, select { outline: none; font-family: inherit; }
+    ul { list-style: none; }
+    svg { display: block; }
+
+    /* ============ App Container ============ */
+    .app-container {
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      background: var(--t-bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Background Pattern */
+    .app-container::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'><g fill='none' stroke='rgb(var(--t-pattern-color))' stroke-width='1.1'><path d='M42 2 L82 42 L42 82 L2 42 Z'/><circle cx='42' cy='42' r='18'/><path d='M42 24 L60 42 L42 60 L24 42 Z'/></g></svg>");
+      background-size: 84px 84px;
+    }
+    
+    .app-inner { position: relative; z-index: 1; padding: 24px 20px 40px; flex: 1; }
+
+    /* ============ Top Bar ============ */
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(150deg, var(--t-emerald-500), var(--t-emerald-700));
+      color: var(--t-gold-300); box-shadow: 0 6px 14px -6px rgba(20,92,67,0.6); flex-shrink: 0;
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-title { font-weight: 700; font-size: 22px; color: var(--t-emerald-700); }
+    [data-theme="dark"] .brand-title { color: var(--t-gold-300); }
+    .brand-sub { font-family: 'Poppins', sans-serif; font-size: 11px; letter-spacing: 2.5px; color: var(--t-gold-600); font-weight: 600; }
+    [data-theme="dark"] .brand-sub { color: var(--t-gold-300); opacity: 0.8; }
+
+    .topbar-actions { display: flex; gap: 10px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: var(--t-surface); border: 1px solid var(--t-border); color: var(--t-text-muted);
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover { color: var(--t-emerald-500); border-color: var(--t-emerald-400); transform: translateY(-2px); }
+
+    /* ============ Virtues of Zikr (Dynamic Slider) ============ */
+    .fojilot-section {
+      background: var(--t-surface); border-left: 4px solid var(--t-gold-500); border-radius: 12px;
+      padding: 16px; margin-bottom: 24px; box-shadow: var(--t-shadow); border: 1px solid var(--t-border);
+      position: relative; overflow: hidden; min-height: 90px; display: flex; align-items: center;
+    }
+    .fojilot-content { position: relative; width: 100%; text-align: center; }
+    .fojilot-text {
+      font-size: 14px; font-weight: 500; color: var(--t-emerald-700); font-style: italic; line-height: 1.5;
+      opacity: 0; transform: translateY(10px); transition: opacity 0.8s ease, transform 0.8s ease;
+      position: absolute; width: 100%; top: 50%; left: 0; transform: translateY(-50%) translateY(10px); pointer-events: none;
+    }
+    .fojilot-text.active { opacity: 1; transform: translateY(-50%) translateY(0); pointer-events: auto; }
+    [data-theme="dark"] .fojilot-text { color: var(--t-gold-300); }
+
+    /* ============ Zikr Selection & Target Editing ============ */
+    .config-card {
+      background: var(--t-surface); border: 1px solid var(--t-border); border-radius: 20px;
+      padding: 20px; margin-bottom: 24px; box-shadow: var(--t-shadow);
+    }
+    .config-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .section-title { font-size: 15px; font-weight: 600; color: var(--t-text); text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    .config-row { display: flex; gap: 12px; align-items: stretch; }
+    .select-wrap { flex: 1; position: relative; }
+    .select-wrap select {
+      width: 100%; height: 100%; appearance: none; background: var(--t-bg); border: 1.5px solid var(--t-border);
+      color: var(--t-text); font-size: 15px; font-weight: 600; border-radius: 14px; padding: 12px 36px 12px 16px;
+      cursor: pointer; transition: border-color 0.2s;
+    }
+    .select-wrap select:focus { border-color: var(--t-emerald-500); }
+    .select-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--t-gold-500); pointer-events: none; }
+    
+    .target-wrap { width: 100px; display: flex; flex-direction: column; position: relative; }
+    .target-label { font-size: 11px; font-weight: 600; color: var(--t-text-muted); position: absolute; top: -8px; left: 12px; background: var(--t-surface); padding: 0 4px; z-index: 1; }
+    .target-wrap input {
+      width: 100%; background: var(--t-bg); border: 1.5px solid var(--t-border); color: var(--t-emerald-500);
+      font-size: 16px; font-weight: 700; border-radius: 14px; padding: 12px 10px; text-align: center;
+      font-family: 'Poppins', sans-serif; transition: border-color 0.2s;
+    }
+    [data-theme="dark"] .target-wrap input { color: var(--t-gold-300); }
+    .target-wrap input:focus { border-color: var(--t-emerald-500); }
+    
+    .add-zikr-btn {
+      margin-top: 12px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px; border-radius: 12px; border: 1.5px dashed var(--t-gold-500); color: var(--t-gold-600);
+      font-weight: 600; font-size: 14px; transition: background 0.2s;
+    }
+    [data-theme="dark"] .add-zikr-btn { color: var(--t-gold-300); }
+    .add-zikr-btn:hover { background: rgba(201,162,39,0.08); }
+
+    /* ============ Main Counter Area ============ */
+    .counter-card {
+      display: flex; flex-direction: column; align-items: center; padding: 36px 20px 28px;
+      background: linear-gradient(180deg, var(--t-surface) 0%, var(--t-surface) 70%, rgba(201,162,39,0.06) 100%);
+      border: 1px solid rgba(201,162,39,0.3); border-radius: 24px; margin-bottom: 24px; box-shadow: var(--t-shadow);
+      position: relative; overflow: hidden;
+    }
+    .ring-wrap { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1/1; margin: 0 auto; }
+    .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: var(--t-track); stroke-width: 3; }
+    .bead { fill: var(--t-track); stroke: none; transition: fill 0.25s ease, transform 0.25s ease; transform-origin: center; transform-box: fill-box; }
+    .bead.is-filled { fill: var(--t-gold-500); }
+    .bead.is-pop { animation: bead-pop 0.38s ease; }
+    @keyframes bead-pop { 0% { transform: scale(1); } 40% { transform: scale(1.9); } 100% { transform: scale(1); } }
+
+    .tap-btn {
+      position: absolute; inset: 14%; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      background: radial-gradient(circle at 30% 25%, var(--t-emerald-400), var(--t-emerald-700) 78%);
+      color: #fff; box-shadow: 0 18px 36px -12px rgba(20,92,67,0.6), inset 0 2px 8px rgba(255,255,255,0.18), 0 0 0 8px rgba(201,162,39,0.1);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .tap-btn:active { transform: scale(0.95); box-shadow: 0 10px 20px -10px rgba(20,92,67,0.6); }
+    .count-number { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: clamp(48px, 12vw, 64px); line-height: 1; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .count-name { font-size: 16px; font-weight: 500; opacity: 0.95; padding: 0 12px; text-align: center; line-height: 1.2; }
+    
+    .controls { display: flex; gap: 10px; margin-top: 24px; width: 100%; justify-content: center; }
+    .ctrl-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px;
+      border-radius: 16px; background: var(--t-bg); border: 1px solid var(--t-border); color: var(--t-text-muted); font-size: 13px; font-weight: 600;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .ctrl-btn:hover { background: var(--t-emerald-500); color: #fff; border-color: var(--t-emerald-500); }
+    .ctrl-danger:hover { background: var(--t-danger); border-color: var(--t-danger); }
+
+    /* Success Overlay */
+    .success-overlay {
+      position: absolute; inset: 0; background: var(--t-surface); display: none;
+      flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px;
+      animation: fade-in 0.3s ease; z-index: 5;
+    }
+    .success-overlay.is-visible { display: flex; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .success-check { width: 90px; height: 90px; margin-bottom: 10px; }
+    .check-circle { fill: none; stroke: var(--t-gold-500); stroke-width: 3; stroke-dasharray: 150; stroke-dashoffset: 150; animation: draw 0.5s ease forwards; }
+    .check-mark { fill: none; stroke: var(--t-gold-500); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw 0.35s 0.45s ease forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .success-title { font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 700; color: var(--t-emerald-500); }
+    [data-theme="dark"] .success-title { color: var(--t-gold-300); }
+    .success-sub { font-size: 15px; color: var(--t-text-muted); margin-bottom: 20px; text-align: center; }
+    .primary-btn { background: var(--t-emerald-500); color: #fff; padding: 14px 28px; border-radius: 14px; font-weight: 600; font-size: 15px; transition: transform 0.2s; box-shadow: 0 4px 12px rgba(31,122,92,0.3); }
+    .primary-btn:hover { transform: translateY(-2px); }
+
+    /* ============ Stats & Charts ============ */
+    .stats-row { display: flex; gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      flex: 1; background: var(--t-surface); border: 1px solid var(--t-border); border-radius: 20px;
+      padding: 18px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--t-shadow); text-align: center;
+    }
+    .stat-label { font-size: 13px; color: var(--t-text-muted); font-weight: 600; }
+    .stat-value { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 32px; color: var(--t-emerald-500); }
+    [data-theme="dark"] .stat-value { color: var(--t-gold-300); }
+
+    .card { background: var(--t-surface); border: 1px solid var(--t-border); border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: var(--t-shadow); }
+    .chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; height: 130px; margin-top: 16px; }
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
+    .chart-bar-track { width: 100%; max-width: 30px; height: 90px; background: var(--t-track); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+    .chart-bar { width: 100%; background: linear-gradient(180deg, var(--t-gold-300), var(--t-emerald-500)); border-radius: 8px; transition: height 0.5s ease; }
+    .chart-day { font-size: 12px; color: var(--t-text-muted); font-weight: 500; }
+    .chart-val { font-size: 11px; color: var(--t-text-muted); font-family: 'Poppins', sans-serif; font-weight: 600; }
+
+    /* ============ History ============ */
+    .history-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+    .chevron { transition: transform 0.3s ease; color: var(--t-text-muted); }
+    .chevron.is-open { transform: rotate(180deg); }
+    .history-list { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+    .history-list.is-open { max-height: 600px; overflow-y: auto; }
+    .history-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--t-bg); border-radius: 14px; border: 1px solid var(--t-border); }
+    .history-name { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+    .history-meta { color: var(--t-text-muted); font-size: 12px; }
+    .history-count { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 16px; color: var(--t-emerald-500); }
+    [data-theme="dark"] .history-count { color: var(--t-gold-300); }
+    .empty-note { font-size: 13.5px; color: var(--t-text-muted); text-align: center; margin: 12px 0 0; }
+
+    /* ============ Modal ============ */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(7,25,18,0.7); display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 999;
+    }
+    .modal-backdrop.is-visible { display: flex; animation: fade-in 0.2s ease; }
+    .modal { background: var(--t-surface); border-radius: 24px; padding: 28px; width: 100%; max-width: 380px; box-shadow: 0 24px 60px -20px rgba(0,0,0,0.5); }
+    .modal-title { margin: 0 0 20px; font-size: 18px; font-weight: 700; color: var(--t-text); }
+    .field-label { display: block; font-size: 13px; font-weight: 600; color: var(--t-text-muted); margin: 12px 0 8px; }
+    .input {
+      width: 100%; padding: 14px; border-radius: 14px; border: 1.5px solid var(--t-border); background: var(--t-bg);
+      color: var(--t-text); font-size: 15px; transition: border-color 0.2s;
+    }
+    .input:focus { border-color: var(--t-emerald-500); }
+    .modal-actions { display: flex; gap: 12px; margin-top: 24px; }
+    .btn-cancel { flex: 1; padding: 14px; border-radius: 14px; background: var(--t-bg); border: 1px solid var(--t-border); font-weight: 600; color: var(--t-text); }
+    .btn-save { flex: 1; padding: 14px; border-radius: 14px; background: var(--t-emerald-500); color: #fff; font-weight: 600; border: none; }
+    .delete-link { display: block; width: 100%; text-align: center; color: var(--t-danger); font-size: 13px; margin-top: 16px; font-weight: 600; }
+    
+    .footer-note { text-align: center; font-size: 12.5px; color: var(--t-text-muted); margin-top: 20px; }
+    
+    @media (max-width: 380px) {
+      .app-inner { padding: 20px 16px; }
+      .count-number { font-size: 42px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+
+  <div class="app-container">
+    <div class="app-inner">
+
+      <!-- ===== Header ===== -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 2a1 1 0 011 1v1.06A8.94 8.94 0 0120.94 12H22a1 1 0 010 2h-1.06A8.94 8.94 0 0113 20.94V22a1 1 0 01-2 0v-1.06A8.94 8.94 0 013.06 14H2a1 1 0 010-2h1.06A8.94 8.94 0 0111 4.06V3a1 1 0 011-1zm0 4a6 6 0 100 12 6 6 0 000-12z"/></svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">জিকির করি</h1>
+            <span class="brand-sub">JIKIR KORI</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="soundToggle" title="সাউন্ড">
+            <svg id="soundOn" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M4 9v6h4l5 5V4L8 9H4zm11.5 3a3.5 3.5 0 00-2-3.16v6.32A3.5 3.5 0 0015.5 12zM17.5 4.06v2.06c2.89 1.08 5 3.86 5 7.13s-2.11 6.05-5 7.13v2.06C21.16 21.35 24 17.28 24 12.5S21.16 4.65 17.5 4.06z"/></svg>
+            <svg id="soundOff" viewBox="0 0 24 24" width="20" height="20" style="display:none"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0014 8v1.79l2.48 2.48c.01-.09.02-.18.02-.27zM19 12c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.9 8.9 0 0021 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.9 5 3.76 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.15v2.06a8.99 8.99 0 003.69-1.81L18.73 21 20 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+          </button>
+          <button class="icon-btn" id="themeToggle" title="থিম">
+            <svg id="themeMoon" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12.74 2.05a9.94 9.94 0 00-3.16.6 9.98 9.98 0 106.36 18.9 10 10 0 004.5-3.36.5.5 0 00-.5-.78 8 8 0 01-7.2-13.1.5.5 0 00-.32-.86 6.6 6.6 0 00.32-1.4z"/></svg>
+            <svg id="themeSun" viewBox="0 0 24 24" width="20" height="20" style="display:none"><path fill="currentColor" d="M12 4a1 1 0 01-1-1V1a1 1 0 012 0v2a1 1 0 01-1 1zm0 16a1 1 0 011 1v2a1 1 0 01-2 0v-2a1 1 0 011-1zM4 12a1 1 0 01-1 1H1a1 1 0 010-2h2a1 1 0 011 1zm19-1h-2a1 1 0 000 2h2a1 1 0 000-2zM5.64 5.64a1 1 0 010-1.41A1 1 0 017.05 4.9L5.64 5.64zM18.36 18.36a1 1 0 011.41 0l1.41 1.41a1 1 0 01-1.41 1.41l-1.41-1.41a1 1 0 010-1.41zM18.36 5.64L19.78 4.22a1 1 0 111.41 1.41l-1.42 1.42a1 1 0 01-1.41-1.41zM5.64 18.36l-1.42 1.42a1 1 0 11-1.41-1.41l1.41-1.42a1 1 0 011.42 1.41zM12 6a6 6 0 100 12 6 6 0 000-12z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ===== Virtues of Zikr (Fojilot) ===== -->
+      <section class="fojilot-section">
+        <div class="fojilot-content" id="fojilotContainer">
+          <!-- Text dynamically injected here -->
+        </div>
+      </section>
+
+      <!-- ===== Zikr Selection & Target ===== -->
+      <section class="config-card">
+        <h2 class="section-title">জিকির নির্বাচন ও লক্ষ্য</h2>
+        <div class="config-row">
+          <div class="select-wrap">
+            <select id="zikrSelect" aria-label="জিকির নির্বাচন করুন"></select>
+            <svg class="select-icon" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M7 10l5 5 5-5z"/></svg>
+          </div>
+          <div class="target-wrap">
+            <span class="target-label">লক্ষ্য</span>
+            <input type="number" id="zikrTarget" min="1" max="99999" title="লক্ষ্য পরিবর্তন করুন">
+          </div>
+        </div>
+        <button class="add-zikr-btn" id="openAddModalBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          নতুন জিকির যোগ করুন
+        </button>
+      </section>
+
+      <!-- ===== Counter Card ===== -->
+      <main class="counter-card">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 300 300">
+            <circle class="ring-track" cx="150" cy="150" r="130"></circle>
+            <g id="beadGroup"></g>
+          </svg>
+          <button class="tap-btn" id="tapBtn" aria-label="গণনা করতে ট্যাপ করুন">
+            <span class="count-number" id="countNum">0</span>
+            <span class="count-name" id="countName">সুবহানাল্লাহ</span>
+          </button>
+        </div>
+        
+        <div class="controls">
+          <button class="ctrl-btn" id="undoBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+            <span>আনডু</span>
+          </button>
+          <button class="ctrl-btn" id="saveBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H6V5h9v4z"/></svg>
+            <span>সেভ</span>
+          </button>
+          <button class="ctrl-btn ctrl-danger" id="resetBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 6V2L7 7l5 5V8a6 6 0 11-6 6H4a8 8 0 108-8z"/></svg>
+            <span>রিসেট</span>
+          </button>
+        </div>
+
+        <!-- Success Overlay -->
+        <div class="success-overlay" id="successOverlay">
+          <div class="success-check">
+            <svg viewBox="0 0 52 52"><circle class="check-circle" cx="26" cy="26" r="23"/><path class="check-mark" d="M14 27l7 7 17-17"/></svg>
+          </div>
+          <p class="success-title">মাশাআল্লাহ!</p>
+          <p class="success-sub">আপনার নির্ধারিত লক্ষ্য পূর্ণ হয়েছে।</p>
+          <button class="primary-btn" id="continueBtn">আবার শুরু করুন</button>
+        </div>
+      </main>
+
+      <!-- ===== Stats ===== -->
+      <section class="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">আজকের মোট</span>
+          <span class="stat-value" id="todayTotal">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">সর্বমোট</span>
+          <span class="stat-value" id="allTimeTotal">0</span>
+        </div>
+      </section>
+
+      <!-- ===== 7-day chart ===== -->
+      <section class="card">
+        <h3 class="section-title">গত ৭ দিনের হিসাব</h3>
+        <div class="chart" id="weeklyChart"></div>
+      </section>
+
+      <!-- ===== History ===== -->
+      <section class="card">
+        <button class="history-toggle" id="historyToggle">
+          <h3 class="section-title">সাম্প্রতিক ইতিহাস</h3>
+          <svg viewBox="0 0 24 24" width="20" height="20" class="chevron" id="historyChevron"><path fill="currentColor" d="M7 10l5 5 5-5z"/></svg>
+        </button>
+        <ul class="history-list" id="historyList"></ul>
+        <p class="empty-note" id="historyEmpty">কোনো ইতিহাস নেই। গণনা শেষে "সেভ" চাপুন।</p>
+      </section>
+      
+      <p class="footer-note">আপনার ইবাদতের হিসাব সম্পূর্ণ অফলাইনে আপনার ডিভাইসেই সুরক্ষিত।</p>
+
+    </div>
+  </div>
+
+  <!-- ===== Modal for New Zikr ===== -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 class="modal-title">নতুন জিকির যোগ করুন</h3>
+      <label class="field-label">জিকিরের নাম</label>
+      <input type="text" id="modalName" class="input" placeholder="যেমনঃ আস্তাগফিরুল্লাহ" maxlength="40">
+      
+      <label class="field-label">প্রাথমিক লক্ষ্য</label>
+      <input type="number" id="modalTarget" class="input" placeholder="যেমনঃ ১০০" value="100" min="1">
+      
+      <div class="modal-actions">
+        <button class="btn-cancel" id="modalCancel">বাতিল</button>
+        <button class="btn-save" id="modalSave">সংরক্ষণ</button>
+      </div>
+      <button class="delete-link" id="modalDelete" style="display:none">এই জিকিরটি মুছে ফেলুন</button>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      "use strict";
+
+      const STORAGE_KEY = "jikir_kori_pro_v1";
+      const BEAD_COUNT = 33;
+      const RING_RADIUS = 130;
+      const CENTER = 150;
+      const DAY_NAMES = ["রবি","সোম","মঙ্গল","বুধ","বৃহ","শুক্র","শনি"];
+      
+      // Hadith content for Fojilot Slider
+      const FOJILOT_LIST = [
+        "\"যে ব্যক্তি তার রবের জিকির করে আর যে ব্যক্তি জিকির করে না, তাদের উদাহরণ হলো জীবিত ও মৃত ব্যক্তির মতো।\"<br>— সহিহ বুখারি (৬৪০৭)",
+        "\"আল্লাহ তায়ালা বলেন: আমার বান্দা আমার সম্পর্কে যেমন ধারণা রাখে, আমি তার সাথে তেমনই আচরণ করি। সে যখন আমাকে স্মরণ করে, আমি তার সাথে থাকি।\"<br>— সহিহ বুখারি (৭৪০৫)",
+        "\"সবচেয়ে উত্তম ও পবিত্র আমল হলো সর্বদা আল্লাহর জিকির করা, যা সোনা-রুপা দান করার চেয়েও বেশি দামি।\"<br>— সুনান আত-তিরমিজি (৩৩৭৭)",
+        "\"তোমার জিহ্বা যেন সর্বদা আল্লাহর জিকিরে সিক্ত থাকে (অর্থাৎ সর্বদা জিকির করতে থাকো)।\"<br>— সুনান আত-তিরমিজি (৩৩৭৫)",
+        "\"যে ব্যক্তি দিনে ১০০ বার ‘সুবহানাল্লাহি ওয়া বিহামদিহি’ পাঠ করবে, তার সমুদ্রের ফেনা পরিমাণ গুনাহ থাকলেও ক্ষমা করে দেওয়া হবে।\"<br>— সহিহ বুখারি (৬৪০৫)"
+      ];
+
+      const DEFAULT_ZIKRS = [
+        { id:"sub", name:"সুবহানাল্লাহ", target:33, custom:false },
+        { id:"alh", name:"আলহামদুলিল্লাহ", target:33, custom:false },
+        { id:"akb", name:"আল্লাহু আকবার", target:34, custom:false },
+        { id:"lai", name:"লা ইলাহা ইল্লাল্লাহ", target:100, custom:false }
+      ];
+
+      let state = loadState();
+      let audioCtx = null;
+      let fojilotIndex = 0;
+      let editingCustomZikr = false;
+
+      // ---------- State Management ----------
+      function defaultState() {
+        return {
+          zikrs: [...DEFAULT_ZIKRS],
+          activeId: "sub",
+          counts: {},
+          allTime: 0,
+          daily: {},
+          history: [],
+          soundOn: true,
+          theme: "light"
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if(!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          for(let k in base) if(!(k in parsed)) parsed[k] = base[k];
+          return parsed;
+        } catch(e) { return defaultState(); }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+      }
+
+      function todayKey() {
+        const d = new Date();
+        return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      }
+
+      function getActiveZikr() {
+        return state.zikrs.find(z => z.id === state.activeId) || state.zikrs[0];
+      }
+      function getCount() { return state.counts[state.activeId] || 0; }
+
+      // ---------- DOM Elements ----------
+      const body = document.body;
+      const themeToggle = document.getElementById("themeToggle");
+      const soundToggle = document.getElementById("soundToggle");
+      
+      const fojilotContainer = document.getElementById("fojilotContainer");
+      const zikrSelect = document.getElementById("zikrSelect");
+      const zikrTarget = document.getElementById("zikrTarget");
+      const tapBtn = document.getElementById("tapBtn");
+      const countNum = document.getElementById("countNum");
+      const countName = document.getElementById("countName");
+      const beadGroup = document.getElementById("beadGroup");
+      
+      const undoBtn = document.getElementById("undoBtn");
+      const saveBtn = document.getElementById("saveBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      
+      const successOverlay = document.getElementById("successOverlay");
+      const continueBtn = document.getElementById("continueBtn");
+      
+      const todayTotalEl = document.getElementById("todayTotal");
+      const allTimeTotalEl = document.getElementById("allTimeTotal");
+      const weeklyChart = document.getElementById("weeklyChart");
+      
+      const historyToggle = document.getElementById("historyToggle");
+      const historyList = document.getElementById("historyList");
+      
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const openAddModalBtn = document.getElementById("openAddModalBtn");
+
+      // ---------- Initialization ----------
+      function init() {
+        if(!state.zikrs.find(z => z.id === state.activeId)) state.activeId = state.zikrs[0].id;
+        applyTheme();
+        applySoundUI();
+        buildBeads();
+        initFojilotSlider();
+        populateZikrSelect();
+        updateMainUI();
+        renderStats();
+        renderChart();
+        renderHistory();
+      }
+
+      // ---------- Fojilot Slider ----------
+      function initFojilotSlider() {
+        fojilotContainer.innerHTML = `<div class="fojilot-text" id="fojilotText"></div>`;
+        const textEl = document.getElementById("fojilotText");
+        
+        function showNext() {
+          textEl.classList.remove("active");
+          setTimeout(() => {
+            textEl.innerHTML = FOJILOT_LIST[fojilotIndex];
+            textEl.classList.add("active");
+            fojilotIndex = (fojilotIndex + 1) % FOJILOT_LIST.length;
+          }, 800); // wait for fade out
+        }
+        showNext();
+        setInterval(showNext, 8000);
+      }
+
+      // ---------- UI Builders ----------
+      function buildBeads() {
+        beadGroup.innerHTML = "";
+        for(let i=0; i<BEAD_COUNT; i++) {
+          const angle = (i / BEAD_COUNT) * Math.PI * 2;
+          const cx = CENTER + RING_RADIUS * Math.cos(angle);
+          const cy = CENTER + RING_RADIUS * Math.sin(angle);
+          const circle = document.createElementNS("http://www.w3.org/2000/svg","circle");
+          circle.setAttribute("cx", cx.toFixed(2));
+          circle.setAttribute("cy", cy.toFixed(2));
+          circle.setAttribute("r", 6.5);
+          circle.setAttribute("class", "bead");
+          beadGroup.appendChild(circle);
+        }
+      }
+
+      function populateZikrSelect() {
+        zikrSelect.innerHTML = "";
+        state.zikrs.forEach(z => {
+          const opt = document.createElement("option");
+          opt.value = z.id;
+          opt.textContent = z.name + (z.custom ? " (কাস্টম)" : "");
+          if(z.id === state.activeId) opt.selected = true;
+          zikrSelect.appendChild(opt);
+        });
+      }
+
+      function updateMainUI() {
+        const z = getActiveZikr();
+        const count = getCount();
+        
+        countNum.textContent = count;
+        countName.textContent = z.name;
+        zikrTarget.value = z.target; // Update input field
+        
+        const ratio = Math.min(count / z.target, 1);
+        const filled = Math.round(ratio * BEAD_COUNT);
+        
+        const beads = beadGroup.querySelectorAll(".bead");
+        beads.forEach((b, i) => {
+          if(i < filled) b.classList.add("is-filled");
+          else b.classList.remove("is-filled");
+        });
+      }
+
+      // ---------- Interactions ----------
+      zikrSelect.addEventListener("change", (e) => {
+        state.activeId = e.target.value;
+        saveState();
+        updateMainUI();
+      });
+
+      // On-the-fly target editing
+      zikrTarget.addEventListener("input", (e) => {
+        const z = getActiveZikr();
+        let val = parseInt(e.target.value, 10);
+        if(isNaN(val) || val < 1) val = 1; // Fallback
+        z.target = val;
+        saveState();
+        updateMainUI();
+      });
+
+      tapBtn.addEventListener("click", () => {
+        if(successOverlay.classList.contains("is-visible")) return;
+        const z = getActiveZikr();
+        let count = getCount() + 1;
+        
+        state.counts[z.id] = count;
+        state.allTime++;
+        const dKey = todayKey();
+        state.daily[dKey] = (state.daily[dKey] || 0) + 1;
+        
+        saveState();
+        updateMainUI();
+        renderStats();
+        
+        playTick();
+        vibrate(10);
+        
+        // Pop animation for current bead
+        const beads = beadGroup.querySelectorAll(".bead");
+        const ratio = Math.min(count / z.target, 1);
+        const beadIndex = Math.round(ratio * BEAD_COUNT) - 1;
+        if(beadIndex >= 0 && beadIndex < beads.length) {
+          const b = beads[beadIndex];
+          b.classList.remove("is-pop"); void b.offsetWidth; b.classList.add("is-pop");
+        }
+
+        if(count >= z.target) {
+          onTargetComplete(z);
+        } else {
+          // Debounce chart update slightly for performance if tapping fast
+          if(window.chartTimer) clearTimeout(window.chartTimer);
+          window.chartTimer = setTimeout(renderChart, 500);
+        }
+      });
+
+      function onTargetComplete(z) {
+        state.history.push({ name: z.name, count: z.target, ts: Date.now() });
+        state.counts[z.id] = 0;
+        saveState();
+        renderHistory();
+        renderChart();
+        vibrate([40,60,40,60,150]);
+        playChime();
+        successOverlay.classList.add("is-visible");
+      }
+
+      continueBtn.addEventListener("click", () => {
+        successOverlay.classList.remove("is-visible");
+        updateMainUI();
+      });
+
+      undoBtn.addEventListener("click", () => {
+        const z = getActiveZikr();
+        let count = getCount();
+        if(count <= 0) return;
+        state.counts[z.id] = count - 1;
+        state.allTime = Math.max(0, state.allTime - 1);
+        const dKey = todayKey();
+        state.daily[dKey] = Math.max(0, (state.daily[dKey] || 0) - 1);
+        saveState();
+        updateMainUI();
+        renderStats();
+        renderChart();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        state.counts[state.activeId] = 0;
+        saveState();
+        updateMainUI();
+      });
+
+      saveBtn.addEventListener("click", () => {
+        const z = getActiveZikr();
+        const count = getCount();
+        if(count > 0) {
+          state.history.push({ name: z.name, count: count, ts: Date.now() });
+          state.counts[z.id] = 0;
+          saveState();
+          updateMainUI();
+          renderHistory();
+        }
+      });
+
+      // Keyboard space support
+      document.addEventListener("keydown", (e) => {
+        if(e.code === "Space") {
+          const activeTag = document.activeElement ? document.activeElement.tagName : "";
+          if(activeTag === "INPUT" || activeTag === "SELECT") return;
+          if(modalBackdrop.classList.contains("is-visible") || successOverlay.classList.contains("is-visible")) return;
+          e.preventDefault();
+          tapBtn.click();
+        }
+      });
+
+      // ---------- Stats & Charts ----------
+      function renderStats() {
+        todayTotalEl.textContent = state.daily[todayKey()] || 0;
+        allTimeTotalEl.textContent = state.allTime;
+      }
+
+      function renderChart() {
+        weeklyChart.innerHTML = "";
+        const today = new Date();
+        let maxVal = 1;
+        const daysData = [];
+        
+        for(let i=6; i>=0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+          const val = state.daily[key] || 0;
+          if(val > maxVal) maxVal = val;
+          daysData.push({ val: val, label: DAY_NAMES[d.getDay()] });
+        }
+        
+        daysData.forEach(d => {
+          const pct = Math.round((d.val / maxVal) * 100);
+          weeklyChart.innerHTML += `
+            <div class="chart-col">
+              <span class="chart-val">${d.val}</span>
+              <div class="chart-bar-track"><div class="chart-bar" style="height:${d.val > 0 ? Math.max(pct, 8) : 0}%"></div></div>
+              <span class="chart-day">${d.label}</span>
+            </div>
+          `;
+        });
+      }
+
+      // ---------- History ----------
+      historyToggle.addEventListener("click", () => {
+        historyList.classList.toggle("is-open");
+        document.getElementById("historyChevron").classList.toggle("is-open");
+      });
+
+      function renderHistory() {
+        historyList.innerHTML = "";
+        const items = state.history.slice(-20).reverse();
+        document.getElementById("historyEmpty").style.display = items.length ? "none" : "block";
+        items.forEach(h => {
+          const dt = new Date(h.ts);
+          const timeStr = dt.toLocaleDateString('bn-BD', {day:'numeric', month:'short'}) + " • " + dt.toLocaleTimeString('bn-BD', {hour:'2-digit', minute:'2-digit'});
+          historyList.innerHTML += `
+            <li class="history-item">
+              <div>
+                <div class="history-name">${escapeHtml(h.name)}</div>
+                <div class="history-meta">${timeStr}</div>
+              </div>
+              <span class="history-count">${h.count}</span>
+            </li>
+          `;
+        });
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement("div"); div.textContent = str; return div.innerHTML;
+      }
+
+      // ---------- Modal Logic ----------
+      const mName = document.getElementById("modalName");
+      const mTarget = document.getElementById("modalTarget");
+      const mDelete = document.getElementById("modalDelete");
+      
+      openAddModalBtn.addEventListener("click", () => {
+        mName.value = "";
+        mTarget.value = "100";
+        mDelete.style.display = "none";
+        editingCustomZikr = false;
+        modalBackdrop.classList.add("is-visible");
+        setTimeout(()=>mName.focus(), 100);
+      });
+      
+      document.getElementById("modalCancel").addEventListener("click", () => {
+        modalBackdrop.classList.remove("is-visible");
+      });
+
+      document.getElementById("modalSave").addEventListener("click", () => {
+        const name = mName.value.trim();
+        const target = parseInt(mTarget.value, 10);
+        if(!name) return mName.focus();
+        if(isNaN(target) || target < 1) return mTarget.focus();
+        
+        const newId = "z" + Date.now();
+        state.zikrs.push({ id: newId, name: name, target: target, custom: true });
+        state.activeId = newId;
+        
+        saveState();
+        populateZikrSelect();
+        updateMainUI();
+        modalBackdrop.classList.remove("is-visible");
+      });
+
+      // ---------- Audio & Haptics ----------
+      function ensureAudio() {
+        if(!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+        return audioCtx;
+      }
+      function playTick() {
+        if(!state.soundOn) return;
+        const ctx = ensureAudio(); if(!ctx) return;
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = 800;
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.08);
+      }
+      function playChime() {
+        if(!state.soundOn) return;
+        const ctx = ensureAudio(); if(!ctx) return;
+        [660, 880, 1320].forEach((f, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "sine"; osc.frequency.value = f;
+          const start = ctx.currentTime + i * 0.12;
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.1, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.6);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(start); osc.stop(start + 0.65);
+        });
+      }
+      function vibrate(pattern) {
+        if(navigator.vibrate) try{ navigator.vibrate(pattern); }catch(e){}
+      }
+
+      // ---------- Theme & Sound Toggles ----------
+      function applyTheme() {
+        body.setAttribute("data-theme", state.theme);
+        document.getElementById("themeMoon").style.display = state.theme === "dark" ? "none" : "block";
+        document.getElementById("themeSun").style.display = state.theme === "dark" ? "block" : "none";
+      }
+      themeToggle.addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState(); applyTheme();
+      });
+
+      function applySoundUI() {
+        document.getElementById("soundOn").style.display = state.soundOn ? "block" : "none";
+        document.getElementById("soundOff").style.display = state.soundOn ? "none" : "block";
+      }
+      soundToggle.addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        saveState(); applySoundUI();
+      });
+
+      // Start App
+      init();
+
+    })();
+  </script>
+</body>
+</html>
